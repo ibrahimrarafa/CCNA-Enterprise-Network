@@ -1,13 +1,22 @@
 # CCNA Enterprise Network
 
 A designed enterprise network built in Cisco Packet Tracer as a CCNA
-portfolio project. This is a lab design, not a real-company deployment.
+portfolio project, built during CCNA training at Creativa Mansoura
+(September–December 2026). This is a lab design, not a real-company
+deployment, and it is not a claim of CCNA certification.
+
+![Topology diagram](topology.png)
 
 ## Contents
 
 - `CCNA_Enterprise_Network.pkt` — the Packet Tracer topology
   (stamped for Packet Tracer 9.0.1.0858; 20 devices, 21 cabled links,
   plus one wireless association).
+- `topology.png` / `topology.svg` — topology diagram (shown above).
+- [`configs/`](configs/) — per-device IOS configurations extracted from
+  the `.pkt` (8 devices, 561 running-config lines), with an index.
+- `TESTING.md` — step-by-step checklist to run in Packet Tracer, with
+  expected results.
 - `build_enterprise_pkt.py` — the script that builds the `.pkt`.
 - `verify_enterprise_pkt.py` — decodes the `.pkt` back and checks it.
 - `VERIFICATION.md` — what was verified locally and what to test in
@@ -59,16 +68,13 @@ Documented only (not encoded, by design):
   `crypto key generate rsa` on each device in Packet Tracer to enable
   SSH logins.
 
-## Suggested tests in Packet Tracer
+## Testing
 
-1. PCs receive DHCP addresses in their VLANs; ping across VLANs and to
-   the branch PCs.
-2. `show ip ospf neighbor` / `show ip route` on HQ and branch routers;
-   branch default route points to HQ.
-3. From a SALES PC: browse `www.enterprise.local`, FTP to
-   `ftp.enterprise.local`, send mail from IT-PC.
-4. From GUEST-PC: ping 8.8.8.8 works (NAT), ping 172.16.30.10 fails
-   (guest ACL), DNS still resolves.
-5. `show etherchannel summary` and `show spanning-tree` on the cores;
-   shut one EtherChannel member and confirm connectivity survives.
-6. `show ip nat translations` on HQ-EDGE-R1 after internet pings.
+See [`TESTING.md`](TESTING.md) for the full checklist with expected
+results: DHCP per VLAN, inter-VLAN and branch pings, OSPF neighbors and
+routes, DNS/HTTP/FTP/mail, guest ACL isolation, EtherChannel/STP checks,
+NAT translations, and wireless association.
+
+Local verification was decode-based only (`verify_enterprise_pkt.py`:
+54 PASS, 0 FAIL) — the file has not yet been opened in real Packet
+Tracer, so runtime behavior still needs the TESTING.md pass.
