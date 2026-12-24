@@ -1,111 +1,74 @@
 # CCNA Enterprise Network
 
-A designed and documented CCNA-level enterprise network project by **Ibrahim Arafa**, covering switching, routing, network services, IPv6, wireless, and network security.
+A designed enterprise network built in Cisco Packet Tracer as a CCNA
+portfolio project. This is a lab design, not a real-company deployment.
 
-> This is a learning and portfolio project. It documents the design and configuration approach for an enterprise network; it is not a deployment in a real company environment.
+## Contents
 
-## Project Overview
+- `CCNA_Enterprise_Network.pkt` — the Packet Tracer topology
+  (stamped for Packet Tracer 9.0.1.0858; 20 devices, 21 cabled links,
+  plus one wireless association).
+- `build_enterprise_pkt.py` — the script that builds the `.pkt`.
+- `verify_enterprise_pkt.py` — decodes the `.pkt` back and checks it.
+- `VERIFICATION.md` — what was verified locally and what to test in
+  Packet Tracer.
 
-This project brings together the core topics of the CCNA curriculum in one enterprise network design. It focuses on building a segmented, redundant, and secure network and on documenting how each part is configured and verified.
+## Topology
 
-## Topology and Design Goals
+- **HQ edge** (`HQ-EDGE-R1`, 2911): router-on-a-stick inter-VLAN routing
+  for VLAN 10 MGMT, 20 SALES, 30 SERVERS, 40 GUEST (native VLAN 99),
+  DHCP pools per VLAN, NAT/PAT toward the ISP, guest-isolation ACL,
+  OSPF to the branch, IPv6 addressing with OSPFv3, SSH-only VTY access
+  restricted to the management VLAN.
+- **HQ switching**: two core 2960 switches joined by a 2-member LACP
+  EtherChannel (Rapid PVST+, root primary/secondary), two access
+  switches with redundant trunks to both cores, port-security (sticky,
+  max 2, restrict), PortFast + BPDU Guard, DHCP snooping with trusted
+  uplinks.
+- **Servers** (VLAN 30): `SRV-CORE` 172.16.30.10 runs DNS
+  (`enterprise.local`, `www`, `ftp`, `mail`), HTTP, FTP (`netadmin`),
+  and Email (`admin@enterprise.local`); `SRV-FILES` 172.16.30.11 runs FTP
+  (`fileadmin`). Lab password for accounts: `CcnaLab123`.
+- **Branch** (`BRANCH-R1` + `BRANCH-SW1`): VLAN 50 BRANCH-OPS and
+  VLAN 60 BRANCH-SALES, DHCP on the branch router, OSPF area 0 to HQ;
+  HQ originates the default route learned from its static ISP route.
+- **ISP side**: `ISP-R1` with a public server segment
+  (`INTERNET-SRV` 203.0.113.10) and an 8.8.8.8 loopback, so NAT and
+  internet reachability can be tested.
+- **Wireless**: `GUEST-AP` on VLAN 40 with SSID `Enterprise-Guest`;
+  `GUEST-LAPTOP` associates to it and takes DHCP.
 
-- Segment users and services into separate VLANs by department or function.
-- Provide redundant switching paths without loops.
-- Aggregate links for higher bandwidth and resilience.
-- Route between sites and VLANs with a scalable routing protocol.
-- Automate address assignment and name resolution for end devices.
-- Control traffic between segments with access control lists.
-- Support both IPv4 and IPv6 connectivity.
-- Include wireless access and secure remote access concepts.
+Addressing: HQ/branch private space 172.16.0.0/16 (one /24 per VLAN,
+gateway `.1`, DHCP from `.21`), routed link 10.255.0.0/30, IPv6
+2001:db8:<vlan>::/64 per VLAN.
 
-## Switching
+## Encoded vs. documented only
 
-### VLANs and Inter-VLAN Routing
+Encoded in the `.pkt`: everything above, including IOS configurations
+(startup = running), host DHCP/static settings, and server services.
 
-- VLAN creation and access/trunk port configuration
-- 802.1Q trunking between switches
-- Inter-VLAN routing so departments can communicate in a controlled way
+Documented only (not encoded, by design):
 
-### Spanning Tree Protocol (STP)
+- **Site-to-site VPN** between HQ and branch: the design intent is an
+  IPsec tunnel over the routed link; no crypto configuration is in the
+  file, so do not claim a working VPN.
+- **WPA2-PSK** on the guest SSID: the SSID association is encoded, but
+  the AP ships open; set WPA2-PSK in the AP GUI before calling the
+  wireless secured.
+- **SSH keys**: VTY/username/domain configuration is present; run
+  `crypto key generate rsa` on each device in Packet Tracer to enable
+  SSH logins.
 
-- Loop prevention in redundant switch topologies
-- Root bridge placement and port roles/states
-- PortFast and BPDU Guard concepts for access ports
+## Suggested tests in Packet Tracer
 
-### EtherChannel
-
-- Link aggregation between switches for bandwidth and redundancy
-- LACP-based negotiation
-
-## Routing
-
-### OSPF
-
-- Single-area and multi-area OSPF design concepts
-- Router IDs, neighbor adjacencies, and route verification
-- Default route advertisement
-
-### Static Routing
-
-- Static and default routes where dynamic routing is not required
-
-## Network Services
-
-- **DHCP** - automatic IPv4 address assignment for clients
-- **NAT/PAT** - private-to-public address translation for Internet access
-- **DNS** - name resolution for internal and external hosts
-- **HTTP** - web server access for internal users
-- **FTP** - file transfer service
-- **Email** - mail service concepts (SMTP/POP3)
-
-## IPv6
-
-- IPv6 addressing and subnetting
-- Stateless Address Autoconfiguration (SLAAC) and DHCPv6 concepts
-- IPv6 routing alongside IPv4 (dual stack)
-
-## Wireless
-
-- Wireless LAN design concepts
-- SSIDs, WPA2/WPA3 security, and access point placement
-- Wireless controller (WLC) fundamentals
-
-## Security and VPN
-
-- **ACLs** - standard and extended access control lists to filter traffic between VLANs and toward servers
-- Port security and DHCP snooping concepts
-- SSH for secure device management instead of Telnet
-- VPN concepts for secure remote access and site-to-site connectivity
-
-## Troubleshooting and Verification
-
-Useful verification steps for this design include:
-
-- `show vlan brief` and `show interfaces trunk` to verify VLANs and trunking
-- `show spanning-tree` to verify STP roles and states
-- `show etherchannel summary` to verify link aggregation
-- `show ip ospf neighbor` and `show ip route` to verify routing
-- `show ip dhcp binding` to verify address assignment
-- `show ip nat translations` to verify NAT/PAT
-- `show access-lists` to verify ACL matches
-- `ping` and `traceroute`/`tracert` for end-to-end connectivity checks
-
-## Skills Demonstrated
-
-- Enterprise network design and IP addressing/subnetting
-- Cisco IOS switch and router configuration
-- VLANs, STP, and EtherChannel
-- OSPF and static routing
-- DHCP, DNS, NAT/PAT, HTTP, FTP, and email services
-- ACLs and network security fundamentals
-- IPv6, wireless, and VPN concepts
-- Structured troubleshooting and verification
-
-## Repository Contents
-
-Configuration files, topology diagrams, and supporting documentation for this project will be added to this repository.
-
-## Author
-
-**Ibrahim Arafa** - CCNA training completed at Creativa Mansoura (September-December 2026).
+1. PCs receive DHCP addresses in their VLANs; ping across VLANs and to
+   the branch PCs.
+2. `show ip ospf neighbor` / `show ip route` on HQ and branch routers;
+   branch default route points to HQ.
+3. From a SALES PC: browse `www.enterprise.local`, FTP to
+   `ftp.enterprise.local`, send mail from IT-PC.
+4. From GUEST-PC: ping 8.8.8.8 works (NAT), ping 172.16.30.10 fails
+   (guest ACL), DNS still resolves.
+5. `show etherchannel summary` and `show spanning-tree` on the cores;
+   shut one EtherChannel member and confirm connectivity survives.
+6. `show ip nat translations` on HQ-EDGE-R1 after internet pings.
