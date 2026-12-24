@@ -1,0 +1,25 @@
+! ISP-R1 — running configuration extracted from CCNA_Enterprise_Network.pkt
+! (startup configuration in the .pkt is identical)
+! Lab-only credentials are documented in the project README.
+!
+hostname ISP-R1
+no ip domain-lookup
+service password-encryption
+enable secret CcnaLab123
+username netadmin privilege 15 secret CcnaLab123
+ip domain-name enterprise.local
+banner motd # Authorized access only #
+interface GigabitEthernet0/0
+ description Link to HQ-EDGE-R1
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/1
+ description Public server segment
+ ip address 203.0.113.9 255.255.255.248
+ no shutdown
+interface GigabitEthernet0/2
+ shutdown
+interface Loopback0
+ ip address 8.8.8.8 255.255.255.255
+ip route 172.16.0.0 255.255.0.0 203.0.113.2
+end
